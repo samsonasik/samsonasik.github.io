@@ -653,7 +653,11 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   .repo:last-child{border-bottom:0}
   .repo-name{font-size:8pt;margin:0}
   .repo-desc{font-size:8.5pt;color:#333;margin:0}
-  .repo-foot{border-top:0;padding-top:0;font-size:8pt;color:#444;gap:.1rem .5rem}
+  .repo-foot{border-top:0;padding-top:0;font-size:8pt;color:#444;gap:.1rem .5rem;flex-wrap:nowrap;white-space:nowrap}
+  /* Right-align the digits in fixed slots so stars and forks line up as columns. */
+  .repo-foot .num{display:inline-block;text-align:right}
+  .repo-foot .stars .num{min-width:3ch}
+  .repo-foot [data-forks] .num{min-width:2ch}
   .repo-foot .lang{display:none}
   .repo-foot .stars,.repo-foot .stars.is-live,.repo-foot .stars.is-stale{color:#000;font-weight:400}
 
@@ -823,8 +827,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <p class="repo-desc">Ultra-fast configurable PHP architecture guards that enforce project-specific layers and dependency rules.</p>
         <div class="repo-foot" data-repo="boundwize/structarmed">
           <span class="lang">PHP</span>
-          <span class="stars" data-stars>★ 194</span>
-          <span data-forks>10 forks</span>
+          <span class="stars" data-stars>★ <span class="num">194</span></span>
+          <span data-forks><span class="num">10</span> <span class="unit">forks</span></span>
         </div>
       </a>
 
@@ -833,8 +837,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <p class="repo-desc">CodeIgniter 4 Album module built with domain-driven design and tactical patterns.</p>
         <div class="repo-foot" data-repo="samsonasik/ci4-album">
           <span class="lang">PHP</span>
-          <span class="stars" data-stars>★ 98</span>
-          <span data-forks>21 forks</span>
+          <span class="stars" data-stars>★ <span class="num">98</span></span>
+          <span data-forks><span class="num">21</span> <span class="unit">forks</span></span>
         </div>
       </a>
 
@@ -843,8 +847,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <p class="repo-desc">Logs and handles PHP errors and exceptions across the request cycle in Laminas and Mezzio apps.</p>
         <div class="repo-foot" data-repo="samsonasik/ErrorHeroModule">
           <span class="lang">PHP</span>
-          <span class="stars" data-stars>★ 54</span>
-          <span data-forks>7 forks</span>
+          <span class="stars" data-stars>★ <span class="num">54</span></span>
+          <span data-forks><span class="num">7</span> <span class="unit">forks</span></span>
         </div>
       </a>
 
@@ -853,8 +857,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <p class="repo-desc">Session toolbar that plugs into Laminas Developer Tools.</p>
         <div class="repo-foot" data-repo="samsonasik/SanSessionToolbar">
           <span class="lang">PHP</span>
-          <span class="stars" data-stars>★ 39</span>
-          <span data-forks>13 forks</span>
+          <span class="stars" data-stars>★ <span class="num">39</span></span>
+          <span data-forks><span class="num">13</span> <span class="unit">forks</span></span>
         </div>
       </a>
 
@@ -863,8 +867,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <p class="repo-desc">A fast lookup library for verifying and searching array and Traversable data.</p>
         <div class="repo-foot" data-repo="samsonasik/ArrayLookup">
           <span class="lang">PHP</span>
-          <span class="stars" data-stars>★ 32</span>
-          <span data-forks>3 forks</span>
+          <span class="stars" data-stars>★ <span class="num">32</span></span>
+          <span data-forks><span class="num">3</span> <span class="unit">forks</span></span>
         </div>
       </a>
 
@@ -873,8 +877,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <p class="repo-desc">Configurable module that forces HTTPS in Laminas MVC and Mezzio applications.</p>
         <div class="repo-foot" data-repo="samsonasik/ForceHttpsModule">
           <span class="lang">PHP</span>
-          <span class="stars" data-stars>★ 20</span>
-          <span data-forks>1 fork</span>
+          <span class="stars" data-stars>★ <span class="num">20</span></span>
+          <span data-forks><span class="num">1</span> <span class="unit">fork</span></span>
         </div>
       </a>
 
@@ -1176,8 +1180,11 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   var LIVE_NOTE  = 'Live count from the GitHub API';
   var rateLimited = false;
 
-  function stars(n){ return '★ ' + n.toLocaleString(); }
-  function forks(n){ return n.toLocaleString() + (n === 1 ? ' fork' : ' forks'); }
+  /* Number and label live in separate spans so print can align the digits. */
+  function setText(el, selector, text){
+    var target = el && el.querySelector(selector);
+    if(target) target.textContent = text;
+  }
 
   /* Flag the counts as live or approximate without touching the numbers. */
   function flag(foot, live){
@@ -1197,8 +1204,11 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
     var starEl = foot.querySelector('[data-stars]');
     var forkEl = foot.querySelector('[data-forks]');
 
-    if(starEl && starCount !== null) starEl.textContent = stars(starCount);
-    if(forkEl && forkCount !== null) forkEl.textContent = forks(forkCount);
+    if(starCount !== null) setText(starEl, '.num', starCount.toLocaleString());
+    if(forkCount !== null){
+      setText(forkEl, '.num', forkCount.toLocaleString());
+      setText(forkEl, '.unit', forkCount === 1 ? 'fork' : 'forks');
+    }
     flag(foot, true);
   }
 
