@@ -483,6 +483,21 @@ details.more summary:hover{text-decoration:underline}
 .repo-foot .stars{color:var(--php-deep);transition:color .3s}
 .repo-foot .stars.is-live{color:var(--php-deep);font-weight:500}
 .repo-foot .stars.is-stale{color:var(--slate-light);font-weight:400}
+/* Packagist downloads: a soft chip in the same tint as .repo-badge,
+   sitting on the row with stars and forks. */
+.repo-foot .dl{
+  color:var(--php-deep);background:var(--badge-bg);
+  border-radius:4px;padding:.12rem .4rem;
+  font-size:.66rem;white-space:nowrap;
+}
+/* The download mark: an arrow dropping into a tray, sized to the digits. */
+.repo-foot .dl-icon{width:1em;height:1em;vertical-align:-.14em}
+/* Four items only just fit the narrowest card, so the gap between them
+   tightens with the card instead of letting the chip drop to a second row. */
+@media screen{
+  .repo{container-type:inline-size}
+  .repo-foot{column-gap:.75rem;column-gap:clamp(.5rem,calc((100cqi - 230px) / 3 + .5rem),1.1rem)}
+}
 
 /* ── skills ────────────────────────────────────────── */
 .skills{
@@ -645,7 +660,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
 
   .repos{display:block;gap:0;border:1px solid #bbb}
   .repo{
-    display:grid;grid-template-columns:178px 1fr 92px;
+    display:grid;grid-template-columns:178px 1fr 168px;
     gap:.9rem;align-items:baseline;
     background:none;border:0;border-bottom:1px solid #ddd;
     border-radius:0;padding:.32rem .6rem;
@@ -653,11 +668,21 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   .repo:last-child{border-bottom:0}
   .repo-name{font-size:8pt;margin:0}
   .repo-desc{font-size:8.5pt;color:#333;margin:0}
-  .repo-foot{border-top:0;padding-top:0;font-size:8pt;color:#444;gap:.1rem .5rem;flex-wrap:nowrap;white-space:nowrap}
-  /* Right-align the digits in fixed slots so stars and forks line up as columns. */
+  /* Stars, forks and downloads sit in fixed grid tracks, so each column starts
+     at the same x on every row whatever the row's own text measures
+     ("1 fork" is a character short of "10 forks"). */
+  .repo-foot{
+    display:grid;grid-template-columns:5ch 8ch auto;
+    gap:0 .5rem;justify-content:start;align-items:baseline;
+    border-top:0;padding-top:0;font-size:8pt;color:#444;white-space:nowrap;
+  }
+  /* Star and fork counts right-align their digits inside the track. */
   .repo-foot .num{display:inline-block;text-align:right}
   .repo-foot .stars .num{min-width:3ch}
   .repo-foot [data-forks] .num{min-width:2ch}
+  /* The chip flattens to plain text on paper; its figure follows the icon
+     directly, since "1.5 M", "265" and "34.05 k" share no digit column. */
+  .repo-foot .dl{background:none;border-radius:0;padding:0;font-size:inherit;color:inherit}
   .repo-foot .lang{display:none}
   .repo-foot .stars,.repo-foot .stars.is-live,.repo-foot .stars.is-stale{color:#000;font-weight:400}
 
@@ -682,12 +707,21 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   }
   .skill-group:last-child{border-bottom:0}
   .skill-group h3{font-size:7.5pt;color:#000;margin:0;padding:0;border-bottom:0}
-  .chips{display:block}
-  .chip{
-    display:inline;background:none;border:0;
-    font-size:8.5pt;padding:0;color:#000;
+  /* Each skill carries its separator dot in the gap to its left. The first
+     skill on a line has no gap there, so its dot falls outside the list and
+     is clipped: a wrapped line never starts or ends on a stray dot. */
+  .chips{
+    display:flex;flex-wrap:wrap;gap:0 3ch;overflow:hidden;
+    font-family:var(--f-mono);font-size:8.5pt;
   }
-  .chip:not(:last-child)::after{content:" · ";color:#999}
+  .chip{
+    position:relative;background:none;border:0;
+    font-size:inherit;padding:0;color:#000;
+  }
+  .chip::before{
+    content:"\00b7";position:absolute;left:-3ch;width:3ch;
+    text-align:center;color:#999;
+  }
 
   footer{
     background:none;color:#000;
@@ -825,60 +859,66 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <span class="repo-badge">Boundwize · flagship</span>
         <p class="repo-name"><span class="owner">boundwize/</span>structarmed</p>
         <p class="repo-desc">Ultra-fast configurable PHP architecture guards that enforce project-specific layers and dependency rules.</p>
-        <div class="repo-foot" data-repo="boundwize/structarmed">
+        <div class="repo-foot" data-repo="boundwize/structarmed" data-package="boundwize/structarmed">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ <span class="num">194</span></span>
           <span data-forks><span class="num">10</span> <span class="unit">forks</span></span>
+          <span class="dl" data-downloads title="Total downloads on Packagist"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg> <span class="num">1.5 M</span></span>
         </div>
       </a>
 
       <a class="repo" href="https://github.com/samsonasik/ci4-album">
         <p class="repo-name"><span class="owner">samsonasik/</span>ci4-album</p>
         <p class="repo-desc">CodeIgniter 4 Album module built with domain-driven design and tactical patterns.</p>
-        <div class="repo-foot" data-repo="samsonasik/ci4-album">
+        <div class="repo-foot" data-repo="samsonasik/ci4-album" data-package="samsonasik/ci4-album">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ <span class="num">98</span></span>
           <span data-forks><span class="num">21</span> <span class="unit">forks</span></span>
+          <span class="dl" data-downloads title="Total downloads on Packagist"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg> <span class="num">265</span></span>
         </div>
       </a>
 
       <a class="repo" href="https://github.com/samsonasik/ErrorHeroModule">
         <p class="repo-name"><span class="owner">samsonasik/</span>ErrorHeroModule</p>
         <p class="repo-desc">Logs and handles PHP errors and exceptions across the request cycle in Laminas and Mezzio apps.</p>
-        <div class="repo-foot" data-repo="samsonasik/ErrorHeroModule">
+        <div class="repo-foot" data-repo="samsonasik/ErrorHeroModule" data-package="samsonasik/error-hero-module">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ <span class="num">54</span></span>
           <span data-forks><span class="num">7</span> <span class="unit">forks</span></span>
+          <span class="dl" data-downloads title="Total downloads on Packagist"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg> <span class="num">34.05 k</span></span>
         </div>
       </a>
 
       <a class="repo" href="https://github.com/samsonasik/SanSessionToolbar">
         <p class="repo-name"><span class="owner">samsonasik/</span>SanSessionToolbar</p>
         <p class="repo-desc">Session toolbar that plugs into Laminas Developer Tools.</p>
-        <div class="repo-foot" data-repo="samsonasik/SanSessionToolbar">
+        <div class="repo-foot" data-repo="samsonasik/SanSessionToolbar" data-package="san/san-session-toolbar">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ <span class="num">39</span></span>
           <span data-forks><span class="num">13</span> <span class="unit">forks</span></span>
+          <span class="dl" data-downloads title="Total downloads on Packagist"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg> <span class="num">465.15 k</span></span>
         </div>
       </a>
 
       <a class="repo" href="https://github.com/samsonasik/ArrayLookup">
         <p class="repo-name"><span class="owner">samsonasik/</span>ArrayLookup</p>
         <p class="repo-desc">A fast lookup library for verifying and searching array and Traversable data.</p>
-        <div class="repo-foot" data-repo="samsonasik/ArrayLookup">
+        <div class="repo-foot" data-repo="samsonasik/ArrayLookup" data-package="samsonasik/array-lookup">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ <span class="num">32</span></span>
           <span data-forks><span class="num">3</span> <span class="unit">forks</span></span>
+          <span class="dl" data-downloads title="Total downloads on Packagist"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg> <span class="num">85.83 k</span></span>
         </div>
       </a>
 
       <a class="repo" href="https://github.com/samsonasik/ForceHttpsModule">
         <p class="repo-name"><span class="owner">samsonasik/</span>ForceHttpsModule</p>
         <p class="repo-desc">Configurable module that forces HTTPS in Laminas MVC and Mezzio applications.</p>
-        <div class="repo-foot" data-repo="samsonasik/ForceHttpsModule">
+        <div class="repo-foot" data-repo="samsonasik/ForceHttpsModule" data-package="samsonasik/force-https-module">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ <span class="num">20</span></span>
           <span data-forks><span class="num">1</span> <span class="unit">fork</span></span>
+          <span class="dl" data-downloads title="Total downloads on Packagist"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg> <span class="num">9.94 k</span></span>
         </div>
       </a>
 
@@ -1244,6 +1284,47 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       paintLive(foot, s, f);
     })
     .catch(function(){ fallback(foot); });
+  });
+})();
+/* ── Live Packagist download totals ─────────────────────────────────
+   Same contract as the counts above: the figure in the markup is the
+   fallback, and Packagist's per-package stats endpoint upgrades it when
+   it answers. The short form matches the badge in each README
+   (85.83 k, 1.5 M); the exact total goes in the tooltip. */
+(function(){
+  var foots = document.querySelectorAll('.repo-foot[data-package]');
+  if(!foots.length) return;
+
+  var UNITS = ['', ' k', ' M', ' G'];
+
+  function shorten(n){
+    var unit = 0;
+    while(unit < UNITS.length - 1 && Math.round(n * 100) / 100 >= 1000){ n /= 1000; unit++; }
+    return (Math.round(n * 100) / 100) + UNITS[unit];
+  }
+
+  Array.prototype.forEach.call(foots, function(foot){
+    var badge = foot.querySelector('[data-downloads]');
+    var num = badge && badge.querySelector('.num');
+    if(!num) return;
+
+    var pkg = foot.getAttribute('data-package');
+    badge.title = 'Approximate Packagist downloads: live total unavailable right now';
+
+    if(!('fetch' in window)) return;
+
+    fetch('https://packagist.org/packages/' + pkg + '/stats.json')
+    .then(function(res){
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(data){
+      var total = data && data.downloads && data.downloads.total;
+      if(typeof total !== 'number') return;
+      num.textContent = shorten(total);
+      badge.title = total.toLocaleString() + ' total downloads on Packagist (live)';
+    })
+    .catch(function(){ /* the markup figure stays */ });
   });
 })();
 /* Collapsed <details> would print as a stub, so expand them for the
