@@ -48,7 +48,8 @@
   /* accent */
   --php:#7A7EB8;
   --php-deep:#454084;
-  --badge-bg:rgba(122,126,184,.13);
+  --badge-bg:rgba(122,126,184,.2);
+  --badge-line:rgba(122,126,184,.42);
   --sel-bg:#7A7EB8;
   --sel-fg:#FFFFFF;
 
@@ -101,7 +102,8 @@
     /* the accent has to climb, not sink, against a dark ground */
     --php:#9497DC;
     --php-deep:#B5B8F0;
-    --badge-bg:rgba(148,151,220,.16);
+    --badge-bg:rgba(148,151,220,.2);
+    --badge-line:rgba(148,151,220,.42);
     --sel-bg:#9497DC;
     --sel-fg:#110F1D;
 
@@ -456,10 +458,13 @@ details.more summary:hover{text-decoration:underline}
 }
 .repo-badge{
   align-self:flex-start;
-  font-family:var(--f-mono);font-size:.63rem;
+  font-family:var(--f-mono);font-size:.63rem;font-weight:500;
   letter-spacing:.13em;text-transform:uppercase;
   color:var(--php-deep);background:var(--badge-bg);
-  border-radius:4px;padding:.2rem .45rem;margin-bottom:.7rem;
+  /* A hairline in the same tint lifts the badge off the card without
+     reaching for a louder colour. */
+  border:1px solid var(--badge-line);
+  border-radius:4px;padding:.14rem .45rem;margin-bottom:.7rem;
 }
 .repo-name{
   font-family:var(--f-mono);font-weight:600;font-size:.92rem;
