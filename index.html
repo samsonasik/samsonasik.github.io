@@ -480,12 +480,14 @@ details.more summary:hover{text-decoration:underline}
   content:"";width:9px;height:9px;border-radius:50%;
   background:var(--php);flex:none;
 }
-.repo-foot .stars{color:var(--php-deep);transition:color .3s}
-.repo-foot .stars.is-live{color:var(--php-deep);font-weight:500}
-.repo-foot .stars.is-stale{color:var(--slate-light);font-weight:400}
+/* Stars, forks and downloads share one treatment: tinted, and medium weight
+   once the live figure is in; muted while only the markup count is showing. */
+.repo-foot .stars,.repo-foot [data-forks],.repo-foot .dl{color:var(--php-deep);transition:color .3s}
+.repo-foot .is-live{font-weight:500}
+.repo-foot .is-stale{color:var(--slate-light);font-weight:400}
 /* Packagist downloads: plain text on the row with stars and forks,
    told apart by its icon alone. */
-.repo-foot .dl{color:var(--php-deep);white-space:nowrap}
+.repo-foot .dl{white-space:nowrap}
 /* The download mark: an arrow dropping into a tray, sized to the digits. */
 .repo-foot .dl-icon{width:1em;height:1em;vertical-align:-.14em}
 /* Four items only just fit the narrowest card, so the gap between them
@@ -678,7 +680,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   .repo-foot [data-forks] .num{min-width:2ch}
   /* The download figure follows the icon directly, since "1.5 M", "265"
      and "34.05 k" share no digit column. */
-  .repo-foot .dl{color:inherit}
+  .repo-foot [data-forks],.repo-foot .dl{color:inherit;font-weight:400}
   .repo-foot .lang{display:none}
   .repo-foot .stars,.repo-foot .stars.is-live,.repo-foot .stars.is-stale{color:#000;font-weight:400}
 
@@ -1228,12 +1230,12 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
     var forkEl = foot.querySelector('[data-forks]');
     var note = live ? LIVE_NOTE : STALE_NOTE;
 
-    if(starEl){
-      starEl.classList.toggle('is-live', live);
-      starEl.classList.toggle('is-stale', !live);
-      starEl.title = note;
-    }
-    if(forkEl) forkEl.title = note;
+    [starEl, forkEl].forEach(function(el){
+      if(!el) return;
+      el.classList.toggle('is-live', live);
+      el.classList.toggle('is-stale', !live);
+      el.title = note;
+    });
   }
 
   function paintLive(foot, starCount, forkCount){
@@ -1306,6 +1308,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
 
     var pkg = foot.getAttribute('data-package');
     badge.title = 'Approximate Packagist downloads: live total unavailable right now';
+    badge.classList.add('is-stale');
 
     if(!('fetch' in window)) return;
 
@@ -1319,6 +1322,8 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       if(typeof total !== 'number') return;
       num.textContent = shorten(total);
       badge.title = total.toLocaleString() + ' total downloads on Packagist (live)';
+      badge.classList.remove('is-stale');
+      badge.classList.add('is-live');
     })
     .catch(function(){ /* the markup figure stays */ });
   });
