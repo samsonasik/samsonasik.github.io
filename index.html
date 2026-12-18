@@ -821,7 +821,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
         <span class="repo-badge">Boundwize · flagship</span>
         <p class="repo-name"><span class="owner">boundwize/</span>structarmed</p>
         <p class="repo-desc">Ultra-fast configurable PHP architecture guards that enforce project-specific layers and dependency rules.</p>
-        <div class="repo-foot" data-repo="boundwize/structarmed" data-stars-fallback="50" data-forks-fallback="3">
+        <div class="repo-foot" data-repo="boundwize/structarmed">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ 194</span>
           <span data-forks>3 forks</span>
@@ -831,7 +831,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       <a class="repo" href="https://github.com/samsonasik/ci4-album">
         <p class="repo-name"><span class="owner">samsonasik/</span>ci4-album</p>
         <p class="repo-desc">CodeIgniter 4 Album module built with domain-driven design and tactical patterns.</p>
-        <div class="repo-foot" data-repo="samsonasik/ci4-album" data-stars-fallback="95" data-forks-fallback="21">
+        <div class="repo-foot" data-repo="samsonasik/ci4-album">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ 98</span>
           <span data-forks>21 forks</span>
@@ -841,7 +841,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       <a class="repo" href="https://github.com/samsonasik/ErrorHeroModule">
         <p class="repo-name"><span class="owner">samsonasik/</span>ErrorHeroModule</p>
         <p class="repo-desc">Logs and handles PHP errors and exceptions across the request cycle in Laminas and Mezzio apps.</p>
-        <div class="repo-foot" data-repo="samsonasik/ErrorHeroModule" data-stars-fallback="51" data-forks-fallback="7">
+        <div class="repo-foot" data-repo="samsonasik/ErrorHeroModule">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ 54</span>
           <span data-forks>7 forks</span>
@@ -851,7 +851,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       <a class="repo" href="https://github.com/samsonasik/SanSessionToolbar">
         <p class="repo-name"><span class="owner">samsonasik/</span>SanSessionToolbar</p>
         <p class="repo-desc">Session toolbar that plugs into Laminas Developer Tools.</p>
-        <div class="repo-foot" data-repo="samsonasik/SanSessionToolbar" data-stars-fallback="37" data-forks-fallback="13">
+        <div class="repo-foot" data-repo="samsonasik/SanSessionToolbar">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ 39</span>
           <span data-forks>13 forks</span>
@@ -861,7 +861,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       <a class="repo" href="https://github.com/samsonasik/ArrayLookup">
         <p class="repo-name"><span class="owner">samsonasik/</span>ArrayLookup</p>
         <p class="repo-desc">A fast lookup library for verifying and searching array and Traversable data.</p>
-        <div class="repo-foot" data-repo="samsonasik/ArrayLookup" data-stars-fallback="28" data-forks-fallback="3">
+        <div class="repo-foot" data-repo="samsonasik/ArrayLookup">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ 32</span>
           <span data-forks>3 forks</span>
@@ -871,7 +871,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       <a class="repo" href="https://github.com/samsonasik/ForceHttpsModule">
         <p class="repo-name"><span class="owner">samsonasik/</span>ForceHttpsModule</p>
         <p class="repo-desc">Configurable module that forces HTTPS in Laminas MVC and Mezzio applications.</p>
-        <div class="repo-foot" data-repo="samsonasik/ForceHttpsModule" data-stars-fallback="17" data-forks-fallback="1">
+        <div class="repo-foot" data-repo="samsonasik/ForceHttpsModule">
           <span class="lang">PHP</span>
           <span class="stars" data-stars>★ 20</span>
           <span data-forks>1 fork</span>
@@ -1163,11 +1163,11 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   });
 })();
 /* ── Live star / fork counts ────────────────────────────────────────
-   Every card carries data-stars-fallback / data-forks-fallback. Those are
-   painted first, so the page is never blank or zero. The public GitHub API
-   is then asked for fresh numbers. Unauthenticated callers get 60 requests
-   per hour per IP; the moment we see a rate-limit response we stop asking
-   and leave every card on its fallback, flagged as approximate. */
+   The counts written in each card's markup are the only fallback: they
+   are what shows until, and unless, the public GitHub API answers with
+   fresh numbers. Unauthenticated callers get 60 requests per hour per IP;
+   the moment we see a rate-limit response we stop asking and leave every
+   card on its markup count, flagged as approximate. */
 (function(){
   var foots = document.querySelectorAll('.repo-foot[data-repo]');
   if(!foots.length) return;
@@ -1176,37 +1176,35 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   var LIVE_NOTE  = 'Live count from the GitHub API';
   var rateLimited = false;
 
-  function num(v){
-    var n = parseInt(v, 10);
-    return isNaN(n) ? null : n;
-  }
   function stars(n){ return '★ ' + n.toLocaleString(); }
   function forks(n){ return n.toLocaleString() + (n === 1 ? ' fork' : ' forks'); }
 
-  function paint(foot, starCount, forkCount, live){
+  /* Flag the counts as live or approximate without touching the numbers. */
+  function flag(foot, live){
+    var starEl = foot.querySelector('[data-stars]');
+    var forkEl = foot.querySelector('[data-forks]');
+    var note = live ? LIVE_NOTE : STALE_NOTE;
+
+    if(starEl){
+      starEl.classList.toggle('is-live', live);
+      starEl.classList.toggle('is-stale', !live);
+      starEl.title = note;
+    }
+    if(forkEl) forkEl.title = note;
+  }
+
+  function paintLive(foot, starCount, forkCount){
     var starEl = foot.querySelector('[data-stars]');
     var forkEl = foot.querySelector('[data-forks]');
 
-    if(starEl && starCount !== null){
-      starEl.textContent = stars(starCount);
-      starEl.classList.toggle('is-live', !!live);
-      starEl.classList.toggle('is-stale', !live);
-      starEl.title = live ? LIVE_NOTE : STALE_NOTE;
-    }
-    if(forkEl && forkCount !== null){
-      forkEl.textContent = forks(forkCount);
-      forkEl.title = live ? LIVE_NOTE : STALE_NOTE;
-    }
+    if(starEl && starCount !== null) starEl.textContent = stars(starCount);
+    if(forkEl && forkCount !== null) forkEl.textContent = forks(forkCount);
+    flag(foot, true);
   }
 
-  function fallback(foot){
-    paint(foot,
-      num(foot.getAttribute('data-stars-fallback')),
-      num(foot.getAttribute('data-forks-fallback')),
-      false);
-  }
+  function fallback(foot){ flag(foot, false); }
 
-  /* 1. Paint fallbacks immediately; this is the guaranteed state. */
+  /* 1. Flag the markup counts as approximate; this is the guaranteed state. */
   Array.prototype.forEach.call(foots, fallback);
 
   if(!('fetch' in window)) return;
@@ -1233,7 +1231,7 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
       var s = typeof data.stargazers_count === 'number' ? data.stargazers_count : null;
       var f = typeof data.forks_count === 'number' ? data.forks_count : null;
       if(s === null && f === null) return;
-      paint(foot, s, f, true);
+      paintLive(foot, s, f);
     })
     .catch(function(){ fallback(foot); });
   });
