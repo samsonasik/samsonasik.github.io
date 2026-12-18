@@ -483,17 +483,13 @@ details.more summary:hover{text-decoration:underline}
 .repo-foot .stars{color:var(--php-deep);transition:color .3s}
 .repo-foot .stars.is-live{color:var(--php-deep);font-weight:500}
 .repo-foot .stars.is-stale{color:var(--slate-light);font-weight:400}
-/* Packagist downloads: a soft chip in the same tint as .repo-badge,
-   sitting on the row with stars and forks. */
-.repo-foot .dl{
-  color:var(--php-deep);background:var(--badge-bg);
-  border-radius:4px;padding:.12rem .4rem;
-  font-size:.66rem;white-space:nowrap;
-}
+/* Packagist downloads: plain text on the row with stars and forks,
+   told apart by its icon alone. */
+.repo-foot .dl{color:var(--php-deep);white-space:nowrap}
 /* The download mark: an arrow dropping into a tray, sized to the digits. */
 .repo-foot .dl-icon{width:1em;height:1em;vertical-align:-.14em}
 /* Four items only just fit the narrowest card, so the gap between them
-   tightens with the card instead of letting the chip drop to a second row. */
+   tightens with the card instead of letting downloads drop to a second row. */
 @media screen{
   .repo{container-type:inline-size}
   .repo-foot{column-gap:.75rem;column-gap:clamp(.5rem,calc((100cqi - 230px) / 3 + .5rem),1.1rem)}
@@ -680,9 +676,9 @@ footer .contact:hover{border-color:var(--php);color:#fff;background:rgba(122,126
   .repo-foot .num{display:inline-block;text-align:right}
   .repo-foot .stars .num{min-width:3ch}
   .repo-foot [data-forks] .num{min-width:2ch}
-  /* The chip flattens to plain text on paper; its figure follows the icon
-     directly, since "1.5 M", "265" and "34.05 k" share no digit column. */
-  .repo-foot .dl{background:none;border-radius:0;padding:0;font-size:inherit;color:inherit}
+  /* The download figure follows the icon directly, since "1.5 M", "265"
+     and "34.05 k" share no digit column. */
+  .repo-foot .dl{color:inherit}
   .repo-foot .lang{display:none}
   .repo-foot .stars,.repo-foot .stars.is-live,.repo-foot .stars.is-stale{color:#000;font-weight:400}
 
